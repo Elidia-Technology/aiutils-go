@@ -1,8 +1,5 @@
 # AiUtils Go SDK
 
-> **Build v1.0.0** — download `aiutils-go-1.0.0.tar.gz` from the [GitHub Release](https://github.com/Elidia-Technology/aiutils-sdk-go/releases/tag/v1.0.0). Registry publishing (Go module proxy) is planned for a later stage.
-
-
 Go client for the [AiUtils Developer API](https://developer.aiutils.io). Zero external dependencies — stdlib only (`net/http`, `encoding/json`).
 
 ## Install
