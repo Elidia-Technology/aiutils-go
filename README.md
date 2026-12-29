@@ -66,6 +66,7 @@ client := aiutils.NewClient("ak-dev-YOUR_KEY",
 | `Teams`         | `Create`, `List`, `Get`, `AddMember`, `RemoveMember`, `AssignKey`, `ListKeys` |
 | `Usage`         | `Requests`, `ByKey`, `AnalyticsDaily`, `AnalyticsByModel`, `AnalyticsByProvider`, `AnalyticsTopEndpoints` |
 | `Referrals`     | `Status`, `Enroll`, `Claim` |
+| `Quantum`       | `Backends`, `SubmitCircuit`, `GetCircuit`, `Anneal` |
 
 ## Streaming
 
@@ -149,6 +150,69 @@ txns, err := client.Wallet.Transactions(ctx, &aiutils.TransactionParams{
 })
 // txns.Transactions contains ALL pages accumulated
 ```
+
+## Quantum
+
+Run quantum circuits and QUBO annealing on the DC API quantum surface.
+
+```go
+// List backends with real availability + billing model
+backends, err := client.Quantum.Backends(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+for _, b := range backends.Backends {
+    fmt.Printf("%s: available=%v, billing=%s\n", b.Name, b.IsAvailable, b.CostModel.Billing)
+}
+
+// Submit a circuit on a backend (default "local")
+job, err := client.Quantum.SubmitCircuit(ctx, aiutils.QuantumCircuitRequest{
+    NumQubits: 2,
+    Gates: []aiutils.QuantumGate{
+        {Type: "h", Targets: []int{0}},
+        {Type: "cx", Targets: []int{0, 1}},
+    },
+    Shots: 1024,
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(job.JobID) // "job_abc123"
+
+// Fetch the result (status, counts, dt_consumed)
+result, err := client.Quantum.GetCircuit(ctx, job.JobID)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result.Status) // "completed"
+fmt.Println(result.Result) // counts keyed by bitstring
+
+// Solve a QUBO on the local QAOA engine
+solution, err := client.Quantum.Anneal(ctx, aiutils.QuantumAnnealRequest{
+    QUBO: [][]float64{{-1, 2}, {2, -1}},
+    P:    1,
+    TopK: 1,
+})
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+Gate shape is `{ "type": "<gate>", "targets": [<qubit>, ...] }`. Allowed types: `h`, `x`, `rx`,
+`ry`, `rz`, `cx`, `zz` — `rx`/`ry`/`rz`/`zz` also carry an `angle`; `cx`/`zz` take two targets
+`[control, target]`. Qubit 0 is the rightmost bit of a counts key.
+
+### Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/v1/quantum/backends` | List backends with availability + billing model |
+| POST | `/v1/quantum/circuits` | Submit a circuit |
+| GET | `/v1/quantum/circuits/{job_id}` | Fetch a circuit job (status, counts, `dt_consumed`) |
+| POST | `/v1/quantum/anneal` | Solve a QUBO on the local QAOA engine |
+
+`local` is free; `pennylane` and `braket` are paid per shot. `braket` is unavailable until AWS
+credentials are configured. A malformed gate returns HTTP 422; an unavailable backend returns 503.
 
 ## License
 

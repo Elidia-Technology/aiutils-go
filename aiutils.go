@@ -70,6 +70,7 @@ type Client struct {
 	Vault       *VaultService
 	RAG         *RAGService
 	Messages    *MessagesService
+	Quantum     *QuantumService
 }
 
 // NewClient creates a new AiUtils API client.
@@ -103,6 +104,7 @@ func NewClient(apiKey string, opts ...Option) *Client {
 	c.Vault = &VaultService{client: c}
 	c.RAG = &RAGService{client: c}
 	c.Messages = &MessagesService{client: c}
+	c.Quantum = &QuantumService{client: c}
 
 	return c
 }
