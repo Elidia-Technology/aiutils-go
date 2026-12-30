@@ -18,7 +18,7 @@ const (
 	defaultBaseURL = "https://developer-api.aiutils.io"
 	defaultTimeout = 60 * time.Second
 	apiVersion     = "2026-07-01"
-	sdkVersion     = "1.0.0"
+	sdkVersion     = "1.2.0"
 )
 
 // Option configures a Client.
